@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Studio — ตารางคอนเทนต์ &amp; สื่อแนบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <button type="button" class="mascot-btn" id="mascotBtn" title="คลิกคุยกับมาสคอต">
+            <svg class="mascot-svg" width="54" height="54" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Antenna -->
+              <path d="M36 14L31 5L42 9L44 2" stroke="#231942" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="45" cy="4" r="3.5" fill="#FFB7D1" stroke="#231942" stroke-width="2.4"/>
+              <!-- Little spiky ear -->
+              <path d="M16 27L6 19L19 19" fill="#9FE8CB" stroke="#231942" stroke-width="3" stroke-linejoin="round"/>
+              <!-- Body blob -->
+              <path d="M14 34C14 19 25 13 41 13C58 13 67 22 67 38C67 55 61 69 41 69C22 69 14 57 14 34Z" fill="#D4BFFF" stroke="#231942" stroke-width="3.5"/>
+              <!-- Left giant crazy eye -->
+              <circle cx="29" cy="34" r="10.5" fill="#FFE29A" stroke="#231942" stroke-width="3"/>
+              <circle cx="31" cy="34" r="4.5" fill="#231942"/>
+              <circle cx="32.5" cy="32" r="1.6" fill="#FFFFFF"/>
+              <!-- Right popped eye -->
+              <circle cx="51" cy="31" r="8" fill="#FFFFFF" stroke="#231942" stroke-width="3"/>
+              <circle cx="49" cy="32" r="3.2" fill="#231942"/>
+              <!-- Weird grin & tongue -->
+              <path d="M25 50C31 56 47 56 54 48" stroke="#231942" stroke-width="3.2" stroke-linecap="round"/>
+              <rect x="33" y="51" width="6" height="5.5" fill="#FFFFFF" stroke="#231942" stroke-width="2.2"/>
+              <path d="M41 53C41 59 49 60 50 52" fill="#FFB7D1" stroke="#231942" stroke-width="2.5"/>
+              <!-- Tiny camera prop -->
+              <rect x="55" y="49" width="20" height="15" rx="3" fill="#A9D6F5" stroke="#231942" stroke-width="3"/>
+              <circle cx="65" cy="56.5" r="4" fill="#FFE29A" stroke="#231942" stroke-width="2.4"/>
+              <rect x="61" y="45" width="7" height="4" fill="#FF9D8A" stroke="#231942" stroke-width="2.4"/>
+            </svg>
+          </button>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">CONTENT STUDIO</h1>
+              <span class="mascot-bubble" id="mascotBubble">วันนี้ลงอะไรดี?!</span>
+            </div>
+            <p class="brand-subtitle">ตารางคอนเทนต์ รูปภาพ วิดีโอ และลิงก์แนบ</p>
+          </div>
+        </div>
+
+        <div class="month-nav" id="monthNav">
+          <button type="button" class="icon-btn" id="prevMonthBtn" title="เดือนก่อนหน้า" aria-label="เดือนก่อนหน้า">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="btn btn-subtle btn-sm" id="todayBtn">วันนี้</button>
+          <button type="button" class="icon-btn" id="nextMonthBtn" title="เดือนถัดไป" aria-label="เดือนถัดไป">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <span class="current-month-label" id="currentMonthLabel"></span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <nav class="view-switcher" aria-label="มุมมองตารางคอนเทนต์">
+          <button type="button" class="view-tab active" data-view="calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span>ปฏิทิน</span>
+          </button>
+          <button type="button" class="view-tab" data-view="feed">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span>ฟีดสื่อ</span>
+          </button>
+          <button type="button" class="view-tab" data-view="table">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+            <span>ตาราง</span>
+          </button>
+          <button type="button" class="view-tab" data-view="board">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/></svg>
+            <span>บอร์ด</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="dropdown-wrap">
+          <button type="button" class="btn btn-outline btn-sm" id="dataMenuBtn" title="สำรอง/ส่งออกข้อมูล">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>ส่งออก / นำเข้า</span>
+          </button>
+          <div class="dropdown-menu hidden" id="dataMenu">
+            <a href="/api/export/csv" class="dropdown-item" download="content-calendar.csv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" x2="16" y1="13" y2="13"/><line x1="8" x2="16" y1="17" y2="17"/></svg>
+              <span>ส่งออก CSV (เปิดใน Excel)</span>
+            </a>
+            <a href="/api/export/json" class="dropdown-item" download="content-calendar-backup.json">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>สำรองข้อมูล JSON</span>
+            </a>
+            <label class="dropdown-item file-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>นำเข้าข้อมูล JSON</span>
+              <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="สลับโหมดสี" aria-label="สลับโหมดสี">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button type="button" class="btn btn-primary" id="newPostBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+          <span>เพิ่มคอนเทนต์</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Filter & Stats Bar -->
+    <section class="toolbar">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="ค้นหาหัวข้อ แคปชัน แฮชแท็ก ลิงก์..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-pills" id="platformFilters" aria-label="กรองตามแพลตฟอร์ม">
+        <button type="button" class="pill active" data-platform="all">ทั้งหมด</button>
+        <button type="button" class="pill" data-platform="instagram">Instagram</button>
+        <button type="button" class="pill" data-platform="tiktok">TikTok</button>
+        <button type="button" class="pill" data-platform="facebook">Facebook</button>
+        <button type="button" class="pill" data-platform="lemon8">Lemon8</button>
+        <button type="button" class="pill" data-platform="youtube">YouTube</button>
+        <button type="button" class="pill" data-platform="line">Line OA</button>
+        <button type="button" class="pill" data-platform="x">X</button>
+        <button type="button" class="pill" data-platform="blog">Blog</button>
+      </div>
+
+      <div class="toolbar-right">
+        <select id="statusFilter" class="select-sm" aria-label="กรองตามสถานะ">
+          <option value="all">ทุกสถานะ</option>
+          <option value="idea">ไอเดีย</option>
+          <option value="drafting">กำลังทำ</option>
+          <option value="review">รอตรวจ</option>
+          <option value="scheduled">ตั้งเวลาแล้ว</option>
+          <option value="published">โพสต์แล้ว</option>
+        </select>
+
+        <label class="checkbox-pill">
+          <input type="checkbox" id="onlyWithImagesCheckbox" />
+          <span>เฉพาะที่มีไฟล์แนบ</span>
+        </label>
+
+        <div class="stats-chip" id="statsChip">กำลังโหลด...</div>
+      </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="main-content" id="mainContent">
+      <!-- Rendered dynamically by app.js -->
+    </main>
+  </div>
+
+  <!-- Post Create / Edit Modal -->
+  <div class="modal-backdrop hidden" id="postModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-header-brand">
+          <svg class="modal-mascot" width="44" height="44" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M14 34C14 19 25 13 41 13C58 13 67 22 67 38C67 55 61 69 41 69C22 69 14 57 14 34Z" fill="#FFE29A" stroke="#231942" stroke-width="3.5"/>
+            <circle cx="30" cy="35" r="9" fill="#FFFFFF" stroke="#231942" stroke-width="3"/>
+            <circle cx="32" cy="35" r="4" fill="#231942"/>
+            <circle cx="51" cy="33" r="7" fill="#FFB7D1" stroke="#231942" stroke-width="3"/>
+            <circle cx="50" cy="33" r="2.8" fill="#231942"/>
+            <path d="M27 52H52" stroke="#231942" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="36" y="52" width="7" height="6" fill="#FFFFFF" stroke="#231942" stroke-width="2.4"/>
+          </svg>
+          <div>
+            <h2 id="modalTitle">เพิ่มคอนเทนต์ใหม่</h2>
+            <p class="modal-subtitle">แนบได้ทั้งรูปภาพ วิดีโอ และลิงก์งาน (Canva / Drive / Reference) พร้อมดาวน์โหลดไปโพสต์ได้ทันที</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="ปิดหน้าต่าง">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="postForm" class="modal-body">
+        <div class="modal-grid">
+          <!-- Left: Media Studio -->
+          <div class="media-panel">
+            <div class="panel-header">
+              <span class="panel-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>ไฟล์แนบคอนเทนต์ (<span id="imageCountLabel">0</span>)</span>
+              </span>
+              <div class="panel-header-actions">
+                <button type="button" class="btn btn-outline btn-xs hidden" id="downloadAllMediaBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>ดาวน์โหลดทั้งหมด</span>
+                </button>
+                <span class="panel-hint">คลิกเพื่อดู / เล่นวิดีโอ</span>
+              </div>
+            </div>
+
+            <div class="dropzone" id="modalDropzone" tabindex="0">
+              <input type="file" id="imageFileInput" accept="image/*,video/*,.mp4,.mov,.webm,.m4v" multiple hidden />
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              </div>
+              <div class="dropzone-text">
+                <strong>ลากรูปภาพหรือวิดีโอมาวางที่นี่</strong> หรือ <button type="button" class="link-btn" id="browseImagesBtn">เลือกไฟล์จากเครื่อง</button>
+              </div>
+              <div class="dropzone-sub">รองรับ PNG, JPG, WEBP, GIF, MP4, MOV, WEBM · เลือกหลายไฟล์พร้อมกันได้</div>
+            </div>
+
+            <div class="url-attach-row">
+              <input type="url" id="imageUrlInput" placeholder="หรือวางลิงก์รูปภาพ / วิดีโอ (https://...)" />
+              <button type="button" class="btn btn-outline btn-sm" id="addImageUrlBtn">เพิ่มลิงก์</button>
+            </div>
+
+            <div class="upload-progress hidden" id="uploadProgress">
+              <span class="spinner"></span> กำลังอัปโหลดไฟล์...
+            </div>
+
+            <div class="image-gallery" id="modalImageGallery">
+              <!-- Thumbnails injected by JS -->
+            </div>
+
+            <div class="links-section">
+              <div class="panel-header">
+                <span class="panel-title">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span>ลิงก์แนบ (<span id="linkCountLabel">0</span>)</span>
+                </span>
+                <span class="panel-hint">Canva / Drive / Reference / โพสต์จริง</span>
+              </div>
+
+              <div class="link-attach-inputs">
+                <input type="text" id="linkTitleInput" placeholder="ชื่อลิงก์ (เช่น Canva, Google Drive)" />
+                <input type="url" id="linkUrlInput" placeholder="วางลิงก์ https://..." />
+                <button type="button" class="btn btn-outline btn-sm" id="addLinkBtn">แนบลิงก์</button>
+              </div>
+
+              <div class="links-list" id="modalLinksList">
+                <!-- Attached links injected by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Content Details -->
+          <div class="details-panel">
+            <div class="form-group">
+              <label for="postTitle">หัวข้อคอนเทนต์ <span class="required">*</span></label>
+              <input type="text" id="postTitle" required placeholder="เช่น รีวิวไอเทมใหม่ประจำเดือน / โปรโมชั่น 12.12" />
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="postDate">วันที่โพสต์</label>
+                <input type="date" id="postDate" required />
+              </div>
+              <div class="form-group">
+                <label for="postTime">เวลาโพสต์</label>
+                <input type="time" id="postTime" value="10:00" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label for="postPlatform">แพลตฟอร์ม</label>
+                <select id="postPlatform">
+                  <option value="instagram">Instagram</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="lemon8">Lemon8</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="line">Line OA</option>
+                  <option value="x">X (Twitter)</option>
+                  <option value="blog">Blog / Website</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="postFormat">รูปแบบ</label>
+                <select id="postFormat">
+                  <option value="single">ภาพเดี่ยว</option>
+                  <option value="carousel">Carousel</option>
+                  <option value="video">Reels / คลิป</option>
+                  <option value="story">Story</option>
+                  <option value="article">บทความ</option>
+                  <option value="live">Live สด</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="postStatus">สถานะ</label>
+                <select id="postStatus">
+                  <option value="idea">ไอเดีย</option>
+                  <option value="drafting">กำลังทำ</option>
+                  <option value="review">รอตรวจ</option>
+                  <option value="scheduled">ตั้งเวลาแล้ว</option>
+                  <option value="published">โพสต์แล้ว</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="postCaption">แคปชัน / เนื้อหาโพสต์</label>
+                <div class="label-actions">
+                  <span class="char-count" id="captionCharCount">0 ตัวอักษร</span>
+                  <button type="button" class="link-btn btn-xs inline-icon-btn" id="copyCaptionBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    <span>คัดลอกแคปชัน</span>
+                  </button>
+                </div>
+              </div>
+              <textarea id="postCaption" rows="5" placeholder="เขียนแคปชันหรือสคริปต์คอนเทนต์ที่นี่..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="postHashtags">แฮชแท็ก</label>
+              <input type="text" id="postHashtags" placeholder="#ContentCalendar #Marketing #รีวิว" />
+            </div>
+
+            <div class="form-group">
+              <label for="postNotes">หมายเหตุ / บรีฟงาน</label>
+              <textarea id="postNotes" rows="2" placeholder="ระบุโทนสี ข้อความบนภาพ หรือสิ่งที่ต้องเตรียมเพิ่มเติม..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" class="btn btn-danger-outline hidden" id="deletePostBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <span>ลบคอนเทนต์</span>
+            </button>
+            <button type="button" class="btn btn-outline hidden" id="duplicatePostBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>ทำสำเนา</span>
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-subtle" id="cancelModalBtn">ยกเลิก</button>
+            <button type="submit" class="btn btn-primary" id="savePostBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>บันทึกคอนเทนต์</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Media Lightbox -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true" aria-label="ดูไฟล์แนบขนาดเต็ม">
+    <div class="lightbox-topbar">
+      <button type="button" class="btn btn-outline btn-sm lightbox-download-btn" id="lightboxDownloadBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        <span>ดาวน์โหลดไฟล์นี้</span>
+      </button>
+      <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="ปิด">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <button type="button" class="lightbox-nav prev" id="lightboxPrevBtn" aria-label="ไฟล์ก่อนหน้า">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="ภาพตัวอย่าง" />
+      <video id="lightboxVideo" class="hidden" controls playsinline></video>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+    <button type="button" class="lightbox-nav next" id="lightboxNextBtn" aria-label="ไฟล์ถัดไป">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
