@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fsSync from 'node:fs';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStorage, EXT_TO_MIME, postsToCsv } from './lib/storage.js';
@@ -272,7 +273,7 @@ function createResilientStorage(mongoOpts, baseDir) {
 }
 
 export function createAppServer({
-  baseDir = __dirname,
+  baseDir = process.env.VERCEL ? path.join(os.tmpdir(), 'content-calendar') : __dirname,
   publicDir = path.join(__dirname, 'public'),
   mongoUri = '',
   dbName = 'content_calendar',
@@ -285,14 +286,14 @@ export function createAppServer({
           {
             uri: mongoUri,
             dbName,
-            legacyDataDir: path.join(baseDir, 'data'),
-            legacyUploadsDir: path.join(baseDir, 'uploads'),
+            legacyDataDir: process.env.VERCEL ? '' : path.join(baseDir, 'data'),
+            legacyUploadsDir: process.env.VERCEL ? '' : path.join(baseDir, 'uploads'),
           },
           baseDir
         )
       : createStorage(baseDir));
 
-  const server = http.createServer(async (req, res) => {
+  const handler = async (req, res) => {
     try {
       const url = new URL(req.url || '/', 'http://localhost');
       const pathname = decodeURIComponent(url.pathname);
@@ -480,9 +481,11 @@ export function createAppServer({
       const status = err.statusCode || 500;
       sendError(res, status, err.message || 'Internal Server Error');
     }
-  });
+  };
 
-  return { server, storage };
+  const server = http.createServer(handler);
+
+  return { server, storage, handler };
 }
 
 const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === __filename;

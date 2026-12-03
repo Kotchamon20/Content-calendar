@@ -330,3 +330,38 @@ test('streams media from GridFS-compatible storage with range and download heade
   assert.match(dlRes.headers['content-disposition'], /^attachment;/);
   assert.equal(dlRes.buffer.toString('utf8'), '0123456789abcdef');
 });
+
+test('Vercel serverless handler serves /api/health and /api/posts using /tmp fallback', async () => {
+  const prevVercel = process.env.VERCEL;
+  const prevMongo = process.env.MONGODB_URI;
+  process.env.VERCEL = '1';
+  process.env.MONGODB_URI = '';
+  try {
+    const mod = await import('../api/app.js?t=' + Date.now());
+    const vercelHandler = mod.default;
+
+    const call = async (method, url) => {
+      const req = createMockRequest(method, url, {}, null);
+      const res = createMockResponse();
+      await new Promise((resolve) => {
+        res.on('finish', resolve);
+        vercelHandler(req, res);
+      });
+      return { status: res.statusCode, json: () => JSON.parse(res.body.toString('utf8')) };
+    };
+
+    const health = await call('GET', '/api/health');
+    assert.equal(health.status, 200);
+    assert.equal(health.json().ok, true);
+
+    const posts = await call('GET', '/api/posts');
+    assert.equal(posts.status, 200);
+    assert.ok(Array.isArray(posts.json().posts));
+    assert.ok(posts.json().posts.length >= 1);
+  } finally {
+    if (prevVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = prevVercel;
+    if (prevMongo === undefined) delete process.env.MONGODB_URI;
+    else process.env.MONGODB_URI = prevMongo;
+  }
+});
