@@ -212,23 +212,23 @@
             </div>
 
             <div class="dropzone" id="modalDropzone" tabindex="0">
-              <input type="file" id="imageFileInput" accept="image/*,video/*,.mp4,.mov,.webm,.m4v" multiple hidden />
+              <input type="file" id="imageFileInput" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.md,.csv,.zip,.psd,.ai,.fig,.mp4,.mov,.webm,.m4v,.mp3,.wav,.m4a" multiple hidden />
               <div class="dropzone-icon" aria-hidden="true">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
               </div>
               <div class="dropzone-text">
-                <strong>ลากรูปภาพหรือวิดีโอมาวางที่นี่</strong> หรือ <button type="button" class="link-btn" id="browseImagesBtn">เลือกไฟล์จากเครื่อง</button>
+                <strong>ลากหลายไฟล์มาวางที่นี่</strong> หรือ <button type="button" class="link-btn" id="browseImagesBtn">เลือกหลายไฟล์จากเครื่อง</button>
               </div>
-              <div class="dropzone-sub">รองรับ PNG, JPG, WEBP, GIF, MP4, MOV, WEBM · เลือกหลายไฟล์พร้อมกันได้</div>
+              <div class="dropzone-sub">รองรับรูปภาพ วิดีโอ เสียง PDF เอกสาร ZIP, PSD, AI, FIG · แนบหลายไฟล์พร้อมกันได้</div>
             </div>
 
             <div class="url-attach-row">
               <input type="url" id="imageUrlInput" placeholder="หรือวางลิงก์รูปภาพ / วิดีโอ (https://...)" />
-              <button type="button" class="btn btn-outline btn-sm" id="addImageUrlBtn">เพิ่มลิงก์</button>
+              <button type="button" class="btn btn-outline btn-sm" id="addImageUrlBtn">เพิ่มลิงก์สื่อ</button>
             </div>
 
             <div class="upload-progress hidden" id="uploadProgress">
-              <span class="spinner"></span> กำลังอัปโหลดไฟล์...
+              <span class="spinner"></span> <span id="uploadProgressText">กำลังอัปโหลดไฟล์...</span>
             </div>
 
             <div class="image-gallery" id="modalImageGallery">
@@ -241,12 +241,12 @@
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                   <span>ลิงก์แนบ (<span id="linkCountLabel">0</span>)</span>
                 </span>
-                <span class="panel-hint">Canva / Drive / Reference / โพสต์จริง</span>
+                <span class="panel-hint">แนบได้หลายลิงก์ (วางแยกบรรทัดได้)</span>
               </div>
 
               <div class="link-attach-inputs">
-                <input type="text" id="linkTitleInput" placeholder="ชื่อลิงก์ (เช่น Canva, Google Drive)" />
-                <input type="url" id="linkUrlInput" placeholder="วางลิงก์ https://..." />
+                <input type="text" id="linkTitleInput" placeholder="ชื่อลิงก์ (ไม่ใส่ก็ได้)" />
+                <textarea id="linkUrlInput" rows="2" placeholder="วางลิงก์ https://... (ใส่หลายลิงก์พร้อมกันได้ แยกบรรทัด)"></textarea>
                 <button type="button" class="btn btn-outline btn-sm" id="addLinkBtn">แนบลิงก์</button>
               </div>
 
@@ -381,6 +381,8 @@
     <div class="lightbox-stage">
       <img id="lightboxImg" src="" alt="ภาพตัวอย่าง" />
       <video id="lightboxVideo" class="hidden" controls playsinline></video>
+      <audio id="lightboxAudio" class="hidden" controls></audio>
+      <div id="lightboxFileCard" class="lightbox-file-card hidden"></div>
       <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
     <button type="button" class="lightbox-nav next" id="lightboxNextBtn" aria-label="ไฟล์ถัดไป">

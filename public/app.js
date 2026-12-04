@@ -52,6 +52,8 @@ const ICONS = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   check: '<polyline points="20 6 9 17 4 12"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
 };
 
 function iconSvg(name, size = 14, filled = false) {
@@ -162,6 +164,7 @@ const els = {
   imageUrlInput: document.getElementById('imageUrlInput'),
   addImageUrlBtn: document.getElementById('addImageUrlBtn'),
   uploadProgress: document.getElementById('uploadProgress'),
+  uploadProgressText: document.getElementById('uploadProgressText'),
   modalImageGallery: document.getElementById('modalImageGallery'),
   imageCountLabel: document.getElementById('imageCountLabel'),
   downloadAllMediaBtn: document.getElementById('downloadAllMediaBtn'),
@@ -175,6 +178,8 @@ const els = {
   lightbox: document.getElementById('lightbox'),
   lightboxImg: document.getElementById('lightboxImg'),
   lightboxVideo: document.getElementById('lightboxVideo'),
+  lightboxAudio: document.getElementById('lightboxAudio'),
+  lightboxFileCard: document.getElementById('lightboxFileCard'),
   lightboxCaption: document.getElementById('lightboxCaption'),
   lightboxDownloadBtn: document.getElementById('lightboxDownloadBtn'),
   lightboxCloseBtn: document.getElementById('lightboxCloseBtn'),
@@ -216,11 +221,34 @@ function showToast(message, isError = false) {
   setTimeout(() => el.remove(), 3200);
 }
 
-function isVideoMedia(media) {
-  if (!media) return false;
-  if (media.mediaType === 'video') return true;
+function getMediaKind(media) {
+  if (!media) return 'image';
+  if (['video', 'audio', 'file', 'image'].includes(media.mediaType)) {
+    return media.mediaType;
+  }
   const target = String(media.filename || media.url || '').split('?')[0].toLowerCase();
-  return /\.(mp4|mov|webm|m4v)$/.test(target);
+  if (/\.(mp4|mov|webm|m4v)$/.test(target)) return 'video';
+  if (/\.(mp3|wav|m4a|aac|ogg)$/.test(target)) return 'audio';
+  if (/\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|md|csv|zip|psd|ai|fig)$/.test(target)) return 'file';
+  return 'image';
+}
+
+function isVideoMedia(media) {
+  return getMediaKind(media) === 'video';
+}
+
+function getFileExtLabel(media) {
+  const target = String(media?.name || media?.filename || media?.url || '').split('?')[0];
+  const idx = target.lastIndexOf('.');
+  if (idx === -1) return 'FILE';
+  return target.slice(idx + 1, idx + 7).toUpperCase() || 'FILE';
+}
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function getCoverMedia(post) {
@@ -231,8 +259,22 @@ function getCoverMedia(post) {
 
 function renderMediaElement(media, className, altText) {
   const safeUrl = escapeHtml(media.url);
-  if (isVideoMedia(media)) {
+  const kind = getMediaKind(media);
+  if (kind === 'video') {
     return `<video class="${escapeHtml(className)}" src="${safeUrl}#t=0.1" muted playsinline preload="metadata"></video>`;
+  }
+  if (kind === 'audio' || kind === 'file') {
+    const ext = escapeHtml(getFileExtLabel(media));
+    const sizeText = formatFileSize(media.size);
+    const iconName = kind === 'audio' ? 'audio' : 'file';
+    return `
+      <div class="file-thumb-card ${kind === 'audio' ? 'is-audio' : 'is-file'} ${escapeHtml(className)}">
+        ${iconSvg(iconName, 22)}
+        <span class="file-ext-pill">${ext}</span>
+        <span class="file-thumb-name">${escapeHtml(media.name || ext)}</span>
+        ${sizeText ? `<span class="file-thumb-size">${escapeHtml(sizeText)}</span>` : ''}
+      </div>
+    `;
   }
   return `<img class="${escapeHtml(className)}" src="${safeUrl}" alt="${escapeHtml(altText)}" loading="lazy" />`;
 }
@@ -242,12 +284,20 @@ function renderStatusBadge(statusKey) {
   return `<span class="status-badge status-${escapeHtml(statusKey)}">${iconSvg(sInfo.icon, 11)}<span>${escapeHtml(sInfo.label)}</span></span>`;
 }
 
-function renderCardLinkPill(post) {
+function renderCardLinkPill(post, maxVisible = 6) {
   const links = post.links || [];
   if (links.length === 0) return '';
-  const first = links[0];
-  const label = links.length === 1 ? first.title : `${links.length} ลิงก์`;
-  return `<a class="card-link-pill" href="${escapeHtml(first.url)}" target="_blank" rel="noopener noreferrer" data-external-link="1" title="${escapeHtml(first.url)}">${iconSvg('link', 11)}<span>${escapeHtml(label)}</span></a>`;
+  const visible = links.slice(0, maxVisible);
+  const pillsHtml = visible
+    .map(
+      (item) =>
+        `<a class="card-link-pill" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-external-link="1" title="${escapeHtml(item.url)}">${iconSvg('link', 11)}<span>${escapeHtml(item.title)}</span></a>`
+    )
+    .join('');
+  const extraCount = links.length - visible.length;
+  const extraBadge =
+    extraCount > 0 ? `<span class="card-link-pill">+${extraCount} ลิงก์</span>` : '';
+  return `<div class="card-links-list">${pillsHtml}${extraBadge}</div>`;
 }
 
 function getPostPlatforms(post) {
@@ -360,26 +410,32 @@ async function fetchPosts() {
 }
 
 async function uploadMediaFiles(fileList) {
+  const allowedPattern = /\.(png|jpe?g|webp|gif|svg|avif|mp4|mov|webm|m4v|mp3|wav|m4a|aac|ogg|pdf|docx?|xlsx?|pptx?|txt|md|csv|zip|psd|ai|fig)$/i;
   const files = Array.from(fileList).filter(
     (f) =>
       f.type.startsWith('image/') ||
       f.type.startsWith('video/') ||
-      /\.(png|jpe?g|webp|gif|svg|avif|mp4|mov|webm|m4v)$/i.test(f.name)
+      f.type.startsWith('audio/') ||
+      allowedPattern.test(f.name)
   );
   if (files.length === 0) {
-    showToast('รองรับเฉพาะไฟล์รูปภาพ (PNG, JPG, WEBP, GIF, SVG) หรือวิดีโอ (MP4, MOV, WEBM)', true);
+    showToast('ไม่รองรับนามสกุลไฟล์ที่เลือก (รองรับรูปภาพ, วิดีโอ, เสียง, PDF, เอกสาร, ZIP, PSD, AI, FIG)', true);
     return [];
   }
 
   els.uploadProgress.classList.remove('hidden');
   const uploaded = [];
   try {
-    for (const file of files) {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (els.uploadProgressText) {
+        els.uploadProgressText.textContent = `กำลังอัปโหลดไฟล์ ${i + 1}/${files.length}: ${file.name}`;
+      }
       const res = await fetch('/api/upload', {
         method: 'POST',
         headers: {
           'Content-Type': file.type || 'application/octet-stream',
-          'X-Filename': encodeURIComponent(file.name || 'media'),
+          'X-Filename': encodeURIComponent(file.name || 'file'),
         },
         body: file,
       });
@@ -392,6 +448,9 @@ async function uploadMediaFiles(fileList) {
     return uploaded;
   } finally {
     els.uploadProgress.classList.add('hidden');
+    if (els.uploadProgressText) {
+      els.uploadProgressText.textContent = 'กำลังอัปโหลดไฟล์...';
+    }
   }
 }
 
@@ -1106,32 +1165,62 @@ function renderModalLinks() {
 }
 
 function addLinkFromInputs() {
-  const rawUrl = els.linkUrlInput.value.trim();
-  if (!rawUrl) {
+  const rawInput = els.linkUrlInput.value.trim();
+  if (!rawInput) {
     showToast('กรุณากรอก URL ลิงก์ที่ต้องการแนบ', true);
     els.linkUrlInput.focus();
     return;
   }
 
-  const normalizedInput = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-  try {
-    const parsed = new URL(normalizedInput);
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      throw new Error('ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://');
+  const tokens = rawInput
+    .split(/[\r\n\s,]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const customTitle = els.linkTitleInput.value.trim();
+  const added = [];
+  const invalid = [];
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    const normalizedInput = /^https?:\/\//i.test(token) ? token : `https://${token}`;
+    try {
+      const parsed = new URL(normalizedInput);
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        invalid.push(token);
+        continue;
+      }
+      const defaultTitle = parsed.hostname.replace(/^www\./, '') || parsed.toString();
+      const title =
+        customTitle && tokens.length === 1
+          ? customTitle
+          : customTitle
+            ? `${customTitle} (${i + 1})`
+            : defaultTitle;
+      added.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${i}`,
+        url: parsed.toString(),
+        title,
+      });
+    } catch {
+      invalid.push(token);
     }
-    const defaultTitle = parsed.hostname.replace(/^www\./, '') || parsed.toString();
-    const title = els.linkTitleInput.value.trim() || defaultTitle;
-    state.draftLinks.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-      url: parsed.toString(),
-      title,
-    });
-    els.linkTitleInput.value = '';
-    els.linkUrlInput.value = '';
-    renderModalLinks();
-    showToast('เพิ่มลิงก์แนบแล้ว');
-  } catch {
+  }
+
+  if (added.length === 0) {
     showToast('รูปแบบลิงก์ไม่ถูกต้อง (ตัวอย่าง: https://www.canva.com/...)', true);
+    return;
+  }
+
+  state.draftLinks.push(...added);
+  els.linkTitleInput.value = '';
+  els.linkUrlInput.value = '';
+  renderModalLinks();
+
+  if (invalid.length > 0) {
+    showToast(`เพิ่มแล้ว ${added.length} ลิงก์ (ข้ามลิงก์ที่ไม่ถูกต้อง ${invalid.length} รายการ)`);
+  } else {
+    showToast(added.length > 1 ? `เพิ่มลิงก์แนบ ${added.length} รายการแล้ว` : 'เพิ่มลิงก์แนบแล้ว');
   }
 }
 
@@ -1269,15 +1358,39 @@ function updateLightboxView() {
   const current = images[index];
   if (!current) return;
 
-  if (isVideoMedia(current)) {
-    els.lightboxImg.classList.add('hidden');
-    els.lightboxImg.src = '';
+  const kind = getMediaKind(current);
+  els.lightboxImg.classList.add('hidden');
+  els.lightboxImg.src = '';
+  els.lightboxVideo.pause();
+  els.lightboxVideo.classList.add('hidden');
+  els.lightboxVideo.src = '';
+  els.lightboxAudio.pause();
+  els.lightboxAudio.classList.add('hidden');
+  els.lightboxAudio.src = '';
+  els.lightboxFileCard.classList.add('hidden');
+  els.lightboxFileCard.innerHTML = '';
+
+  if (kind === 'video') {
     els.lightboxVideo.classList.remove('hidden');
     els.lightboxVideo.src = current.url;
+  } else if (kind === 'audio') {
+    els.lightboxAudio.classList.remove('hidden');
+    els.lightboxAudio.src = current.url;
+  } else if (kind === 'file') {
+    const ext = escapeHtml(getFileExtLabel(current));
+    const sizeText = formatFileSize(current.size);
+    els.lightboxFileCard.classList.remove('hidden');
+    els.lightboxFileCard.innerHTML = `
+      ${iconSvg('file', 42)}
+      <span class="file-ext-pill">${ext}</span>
+      <strong>${escapeHtml(current.name || 'ไฟล์แนบ')}</strong>
+      ${sizeText ? `<span style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(sizeText)}</span>` : ''}
+      <a class="btn btn-primary btn-sm" href="${escapeHtml(getMediaDownloadHref(current))}" download="${escapeHtml(current.name || 'file')}">
+        ${iconSvg('download', 14)}
+        <span>ดาวน์โหลดไฟล์นี้</span>
+      </a>
+    `;
   } else {
-    els.lightboxVideo.pause();
-    els.lightboxVideo.classList.add('hidden');
-    els.lightboxVideo.src = '';
     els.lightboxImg.classList.remove('hidden');
     els.lightboxImg.src = current.url;
   }
@@ -1292,6 +1405,9 @@ function closeLightbox() {
   els.lightboxImg.src = '';
   els.lightboxVideo.pause();
   els.lightboxVideo.src = '';
+  els.lightboxAudio.pause();
+  els.lightboxAudio.src = '';
+  els.lightboxFileCard.innerHTML = '';
 }
 
 function updateThemeIcon(theme) {
@@ -1485,20 +1601,24 @@ function setupEventListeners() {
   });
 
   els.addLinkBtn.addEventListener('click', addLinkFromInputs);
-  [els.linkTitleInput, els.linkUrlInput].forEach((inputEl) => {
-    inputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addLinkFromInputs();
-      }
-    });
+  els.linkTitleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addLinkFromInputs();
+    }
+  });
+  els.linkUrlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      addLinkFromInputs();
+    }
   });
 
   document.addEventListener('paste', (e) => {
     if (els.modalBackdrop.classList.contains('hidden')) return;
     const items = Array.from(e.clipboardData?.items || []);
     const mediaFiles = items
-      .filter((item) => item.kind === 'file' && (item.type.startsWith('image/') || item.type.startsWith('video/')))
+      .filter((item) => item.kind === 'file')
       .map((item) => item.getAsFile())
       .filter(Boolean);
     if (mediaFiles.length > 0) {

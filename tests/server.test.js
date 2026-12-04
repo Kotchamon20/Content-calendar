@@ -394,3 +394,51 @@ test('supports selecting multiple platforms and exporting them in CSV', async ()
     await app.cleanup();
   }
 });
+
+test('uploads multiple file types (PDF, MP3, PNG) and attaches multiple links to one post', async () => {
+  const app = await createTestApp();
+  try {
+    const pdfRes = await app.request(
+      'POST',
+      '/api/upload',
+      { 'Content-Type': 'application/pdf', 'X-Filename': 'content-brief.pdf' },
+      Buffer.from('%PDF-1.4 sample')
+    );
+    assert.equal(pdfRes.status, 201);
+    const pdfFile = pdfRes.json().media;
+    assert.equal(pdfFile.mediaType, 'file');
+    assert.ok(pdfFile.size > 0);
+
+    const mp3Res = await app.request(
+      'POST',
+      '/api/upload',
+      { 'Content-Type': 'audio/mpeg', 'X-Filename': 'bgm.mp3' },
+      Buffer.from('ID3sampleaudio')
+    );
+    assert.equal(mp3Res.status, 201);
+    const mp3File = mp3Res.json().media;
+    assert.equal(mp3File.mediaType, 'audio');
+
+    const postRes = await app.request(
+      'POST',
+      '/api/posts',
+      { 'Content-Type': 'application/json' },
+      {
+        title: 'โพสต์หลายไฟล์และหลายลิงก์',
+        date: '2026-12-25',
+        images: [pdfFile, mp3File],
+        links: [
+          { title: 'Canva', url: 'https://www.canva.com/design/1' },
+          { title: 'Drive', url: 'https://drive.google.com/folder/2' },
+          { title: 'Brief', url: 'https://notion.so/brief-3' },
+        ],
+      }
+    );
+    assert.equal(postRes.status, 201);
+    const { post } = postRes.json();
+    assert.equal(post.images.length, 2);
+    assert.equal(post.links.length, 3);
+  } finally {
+    await app.cleanup();
+  }
+});
