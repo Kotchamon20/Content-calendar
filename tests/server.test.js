@@ -88,6 +88,10 @@ test('serves frontend HTML, static assets, and starter posts', async () => {
     assert.equal(cssRes.status, 200);
     assert.match(cssRes.headers['content-type'], /text\/css/);
 
+    const favRes = await app.request('GET', '/favicon.svg');
+    assert.equal(favRes.status, 200);
+    assert.match(favRes.headers['content-type'], /image\/svg\+xml/);
+
     const postsRes = await app.request('GET', '/api/posts');
     assert.equal(postsRes.status, 200);
     const data = postsRes.json();

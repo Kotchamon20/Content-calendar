@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Yellow rounded Neo-Brutalist badge -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#FFE29A" stroke="#231942" stroke-width="4"/>
+  <!-- Pink antenna ball -->
+  <path d="M31 14L27 7L35 10" stroke="#231942" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="8" r="3.5" fill="#FFB7D1" stroke="#231942" stroke-width="2.5"/>
+  <!-- Lavender mascot head -->
+  <path d="M13 33C13 20 22 14 32 14C44 14 51 21 51 34C51 47 45 55 32 55C19 55 13 46 13 33Z" fill="#D4BFFF" stroke="#231942" stroke-width="3.5"/>
+  <!-- Giant yellow left eye -->
+  <circle cx="24" cy="32" r="8.5" fill="#FFE29A" stroke="#231942" stroke-width="2.8"/>
+  <circle cx="25.5" cy="32" r="3.8" fill="#231942"/>
+  <circle cx="26.8" cy="30.5" r="1.4" fill="#FFFFFF"/>
+  <!-- Popped white right eye -->
+  <circle cx="40" cy="30" r="6.5" fill="#FFFFFF" stroke="#231942" stroke-width="2.8"/>
+  <circle cx="38.8" cy="30.5" r="2.8" fill="#231942"/>
+  <!-- Weird grin & pink tongue -->
+  <path d="M21 44C26 49 38 49 43 43" stroke="#231942" stroke-width="3" stroke-linecap="round"/>
+  <path d="M33 46C33 52 40 52 40.5 45.5" fill="#FFB7D1" stroke="#231942" stroke-width="2.4"/>
+</svg>
