@@ -50,6 +50,7 @@ const ICONS = {
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   externalLink: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
 };
 
 function iconSvg(name, size = 14, filled = false) {
@@ -475,6 +476,8 @@ function renderCalendarView(filtered) {
         const dlBtn = post.images.length > 0
           ? `<button type="button" class="card-download-btn" data-download-post="${escapeHtml(post.id)}" title="ดาวน์โหลดไฟล์สำหรับโพสต์">${iconSvg('download', 11)}</button>`
           : '';
+        const editBtn = `<button type="button" class="card-action-btn edit" data-edit-post="${escapeHtml(post.id)}" title="แก้ไขคอนเทนต์">${iconSvg('drafting', 11)}</button>`;
+        const deleteBtn = `<button type="button" class="card-action-btn delete" data-delete-post="${escapeHtml(post.id)}" title="ลบคอนเทนต์">${iconSvg('trash', 11)}</button>`;
         const linkPill = renderCardLinkPill(post);
 
         return `
@@ -490,6 +493,8 @@ function renderCalendarView(filtered) {
               <div class="card-actions-inline">
                 ${linkPill}
                 ${dlBtn}
+                ${editBtn}
+                ${deleteBtn}
               </div>
             </div>
           </article>
@@ -549,10 +554,10 @@ function renderFeedView(filtered) {
              <span>โหลดสื่อ (${post.images.length})</span>
            </button>`
         : '';
+      const editBtn = `<button type="button" class="card-action-btn edit" data-edit-post="${escapeHtml(post.id)}" title="แก้ไขคอนเทนต์">${iconSvg('drafting', 12)}</button>`;
+      const deleteBtn = `<button type="button" class="card-action-btn delete" data-delete-post="${escapeHtml(post.id)}" title="ลบคอนเทนต์">${iconSvg('trash', 12)}</button>`;
       const linkPill = renderCardLinkPill(post);
-      const rightMeta = (dlBtn || linkPill)
-        ? `<div class="card-actions-inline">${linkPill}${dlBtn}</div>`
-        : `<span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(FORMATS[post.format] || post.format)}</span>`;
+      const rightMeta = `<div class="card-actions-inline">${linkPill}${dlBtn}${editBtn}${deleteBtn}</div>`;
 
       return `
         <article class="feed-card" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(post.platform)}">
@@ -612,6 +617,18 @@ function renderTableView(filtered) {
 
       const linkPill = renderCardLinkPill(post);
       const actionCol = `<div class="card-actions-inline">${linkPill}${downloadCol}</div>`;
+      const manageCol = `
+        <div class="table-manage-actions">
+          <button type="button" class="card-action-btn edit with-label" data-edit-post="${escapeHtml(post.id)}" title="แก้ไขคอนเทนต์">
+            ${iconSvg('drafting', 13)}
+            <span>แก้ไข</span>
+          </button>
+          <button type="button" class="card-action-btn delete with-label" data-delete-post="${escapeHtml(post.id)}" title="ลบคอนเทนต์">
+            ${iconSvg('trash', 13)}
+            <span>ลบ</span>
+          </button>
+        </div>
+      `;
 
       return `
         <tr data-post-id="${escapeHtml(post.id)}">
@@ -628,6 +645,7 @@ function renderTableView(filtered) {
           <td>${escapeHtml(FORMATS[post.format] || post.format)}</td>
           <td>${renderStatusBadge(post.status)}</td>
           <td>${actionCol}</td>
+          <td>${manageCol}</td>
         </tr>
       `;
     })
@@ -644,7 +662,8 @@ function renderTableView(filtered) {
             <th>แพลตฟอร์ม</th>
             <th>รูปแบบ</th>
             <th>สถานะ</th>
-            <th>ดาวน์โหลด</th>
+            <th>สื่อ / ลิงก์</th>
+            <th>จัดการ</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -674,15 +693,19 @@ function renderBoardView(filtered) {
             : '';
 
           const linkPill = renderCardLinkPill(post);
-          const footerRow = (post.images.length > 0 || linkPill)
-            ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-                 <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);">
-                   ${post.images.length > 0 ? `${iconSvg(isVideoMedia(post.images[0]) ? 'video' : 'image', 12)} ${post.images.length} ไฟล์` : ''}
-                   ${linkPill}
-                 </span>
-                 ${post.images.length > 0 ? `<button type="button" class="card-download-btn" data-download-post="${escapeHtml(post.id)}" title="ดาวน์โหลดไฟล์สำหรับโพสต์">${iconSvg('download', 11)}<span>โหลด</span></button>` : ''}
-               </div>`
-            : '';
+          const footerRow = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);min-width:0;max-width:100%;">
+                ${post.images.length > 0 ? `${iconSvg(isVideoMedia(post.images[0]) ? 'video' : 'image', 12)} ${post.images.length}` : ''}
+                ${linkPill}
+              </span>
+              <div class="card-actions-inline">
+                ${post.images.length > 0 ? `<button type="button" class="card-download-btn" data-download-post="${escapeHtml(post.id)}" title="ดาวน์โหลดไฟล์สำหรับโพสต์">${iconSvg('download', 11)}<span>โหลด</span></button>` : ''}
+                <button type="button" class="card-action-btn edit" data-edit-post="${escapeHtml(post.id)}" title="แก้ไขคอนเทนต์">${iconSvg('drafting', 11)}</button>
+                <button type="button" class="card-action-btn delete" data-delete-post="${escapeHtml(post.id)}" title="ลบคอนเทนต์">${iconSvg('trash', 11)}</button>
+              </div>
+            </div>
+          `;
 
           return `
             <article class="board-card" draggable="true" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(post.platform)}">
@@ -751,12 +774,43 @@ function renderBoardView(filtered) {
   bindCardDownloadButtons();
 }
 
+async function confirmAndDeletePost(postId) {
+  const post = state.posts.find((p) => p.id === postId);
+  if (!post) return;
+  if (!confirm(`ต้องการลบคอนเทนต์ "${post.title}" และไฟล์แนบใช่หรือไม่?`)) return;
+  try {
+    await deletePostFromServer(postId);
+    state.posts = state.posts.filter((p) => p.id !== postId);
+    if (state.editingId === postId) {
+      closeModal();
+    }
+    render();
+    showToast('ลบคอนเทนต์เรียบร้อยแล้ว');
+  } catch (err) {
+    showToast(err.message, true);
+  }
+}
+
 function bindCardDownloadButtons() {
   els.mainContent.querySelectorAll('[data-download-post]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const post = state.posts.find((p) => p.id === btn.dataset.downloadPost);
       if (post) downloadMediaList(post.images);
+    });
+  });
+
+  els.mainContent.querySelectorAll('[data-edit-post]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openEditModal(btn.dataset.editPost);
+    });
+  });
+
+  els.mainContent.querySelectorAll('[data-delete-post]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      confirmAndDeletePost(btn.dataset.deletePost);
     });
   });
 
@@ -1456,17 +1510,9 @@ function setupEventListeners() {
     }
   });
 
-  els.deletePostBtn.addEventListener('click', async () => {
-    if (!state.editingId) return;
-    if (!confirm('ต้องการลบคอนเทนต์นี้และไฟล์แนบใช่หรือไม่?')) return;
-    try {
-      await deletePostFromServer(state.editingId);
-      state.posts = state.posts.filter((p) => p.id !== state.editingId);
-      closeModal();
-      render();
-      showToast('ลบคอนเทนต์เรียบร้อยแล้ว');
-    } catch (err) {
-      showToast(err.message, true);
+  els.deletePostBtn.addEventListener('click', () => {
+    if (state.editingId) {
+      confirmAndDeletePost(state.editingId);
     }
   });
 
