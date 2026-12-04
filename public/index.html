@@ -274,20 +274,24 @@
               </div>
             </div>
 
-            <div class="form-row-3">
-              <div class="form-group">
-                <label for="postPlatform">แพลตฟอร์ม</label>
-                <select id="postPlatform">
-                  <option value="instagram">Instagram</option>
-                  <option value="tiktok">TikTok</option>
-                  <option value="facebook">Facebook</option>
-                  <option value="lemon8">Lemon8</option>
-                  <option value="youtube">YouTube</option>
-                  <option value="line">Line OA</option>
-                  <option value="x">X (Twitter)</option>
-                  <option value="blog">Blog / Website</option>
-                </select>
+            <div class="form-group">
+              <div class="label-row">
+                <label>แพลตฟอร์ม <span class="label-hint">(เลือกได้หลายช่องทาง)</span></label>
+                <span class="char-count" id="platformSelectedCount">1 ช่องทาง</span>
               </div>
+              <div class="platform-picker" id="postPlatformsPicker" role="group" aria-label="เลือกแพลตฟอร์ม">
+                <button type="button" class="platform-choice" data-platform-choice="instagram">Instagram</button>
+                <button type="button" class="platform-choice" data-platform-choice="tiktok">TikTok</button>
+                <button type="button" class="platform-choice" data-platform-choice="facebook">Facebook</button>
+                <button type="button" class="platform-choice" data-platform-choice="lemon8">Lemon8</button>
+                <button type="button" class="platform-choice" data-platform-choice="youtube">YouTube</button>
+                <button type="button" class="platform-choice" data-platform-choice="line">Line OA</button>
+                <button type="button" class="platform-choice" data-platform-choice="x">X (Twitter)</button>
+                <button type="button" class="platform-choice" data-platform-choice="blog">Blog</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
               <div class="form-group">
                 <label for="postFormat">รูปแบบ</label>
                 <select id="postFormat">

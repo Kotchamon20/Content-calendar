@@ -51,6 +51,7 @@ const ICONS = {
   externalLink: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
 };
 
 function iconSvg(name, size = 14, filled = false) {
@@ -101,6 +102,7 @@ const state = {
   draftImages: [],
   draftCoverIndex: 0,
   draftLinks: [],
+  draftPlatforms: ['instagram'],
   lightbox: {
     images: [],
     index: 0,
@@ -143,7 +145,8 @@ const els = {
   postTitle: document.getElementById('postTitle'),
   postDate: document.getElementById('postDate'),
   postTime: document.getElementById('postTime'),
-  postPlatform: document.getElementById('postPlatform'),
+  postPlatformsPicker: document.getElementById('postPlatformsPicker'),
+  platformSelectedCount: document.getElementById('platformSelectedCount'),
   postFormat: document.getElementById('postFormat'),
   postStatus: document.getElementById('postStatus'),
   postCaption: document.getElementById('postCaption'),
@@ -247,10 +250,30 @@ function renderCardLinkPill(post) {
   return `<a class="card-link-pill" href="${escapeHtml(first.url)}" target="_blank" rel="noopener noreferrer" data-external-link="1" title="${escapeHtml(first.url)}">${iconSvg('link', 11)}<span>${escapeHtml(label)}</span></a>`;
 }
 
+function getPostPlatforms(post) {
+  if (Array.isArray(post?.platforms) && post.platforms.length > 0) {
+    return post.platforms;
+  }
+  return [post?.platform || 'instagram'];
+}
+
+function renderPlatformBadges(post, useShort = true) {
+  const list = getPostPlatforms(post);
+  const badges = list
+    .map((key) => {
+      const pInfo = PLATFORMS[key] || { label: key, short: key };
+      const text = useShort ? pInfo.short : pInfo.label;
+      return `<span class="platform-badge platform-${escapeHtml(key)}">${escapeHtml(text)}</span>`;
+    })
+    .join('');
+  return `<div class="platform-badges-group">${badges}</div>`;
+}
+
 function getFilteredPosts() {
   const q = state.filters.search.trim().toLowerCase();
   return state.posts.filter((post) => {
-    if (state.filters.platform !== 'all' && post.platform !== state.filters.platform) {
+    const postPlatforms = getPostPlatforms(post);
+    if (state.filters.platform !== 'all' && !postPlatforms.includes(state.filters.platform)) {
       return false;
     }
     if (state.filters.status !== 'all' && post.status !== state.filters.status) {
@@ -261,7 +284,8 @@ function getFilteredPosts() {
     }
     if (q) {
       const linksText = (post.links || []).map((l) => `${l.title} ${l.url}`).join(' ');
-      const haystack = `${post.title} ${post.caption} ${post.hashtags} ${post.notes} ${linksText}`.toLowerCase();
+      const platformsText = postPlatforms.map((p) => PLATFORMS[p]?.label || p).join(' ');
+      const haystack = `${post.title} ${post.caption} ${post.hashtags} ${post.notes} ${linksText} ${platformsText}`.toLowerCase();
       if (!haystack.includes(q)) return false;
     }
     return true;
@@ -464,7 +488,7 @@ function renderCalendarView(filtered) {
     const cardsHtml = dayPosts
       .map((post) => {
         const cover = getCoverMedia(post);
-        const pInfo = PLATFORMS[post.platform] || { short: post.platform };
+        const primaryPlatform = getPostPlatforms(post)[0];
         const thumbHtml = cover
           ? `<div class="cal-card-thumb-wrap">
                ${renderMediaElement(cover, 'cal-card-thumb', post.title)}
@@ -481,10 +505,10 @@ function renderCalendarView(filtered) {
         const linkPill = renderCardLinkPill(post);
 
         return `
-          <article class="cal-card" draggable="true" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(post.platform)}">
+          <article class="cal-card" draggable="true" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(primaryPlatform)}">
             ${thumbHtml}
             <div class="cal-card-meta">
-              <span class="platform-badge platform-${escapeHtml(post.platform)}">${escapeHtml(pInfo.short)}</span>
+              ${renderPlatformBadges(post, true)}
               <span class="cal-card-time">${escapeHtml(post.time || '')}</span>
             </div>
             <div class="cal-card-title">${escapeHtml(post.title)}</div>
@@ -537,7 +561,7 @@ function renderFeedView(filtered) {
   const cardsHtml = filtered
     .map((post) => {
       const cover = getCoverMedia(post);
-      const pInfo = PLATFORMS[post.platform] || { label: post.platform };
+      const primaryPlatform = getPostPlatforms(post)[0];
       const mediaHtml = cover
         ? `${renderMediaElement(cover, '', post.title)}
            ${isVideoMedia(cover) ? `<span class="media-type-badge" style="top:auto;bottom:10px;left:10px;right:auto;">${iconSvg('video', 11, true)} วิดีโอ</span>` : ''}
@@ -560,12 +584,12 @@ function renderFeedView(filtered) {
       const rightMeta = `<div class="card-actions-inline">${linkPill}${dlBtn}${editBtn}${deleteBtn}</div>`;
 
       return `
-        <article class="feed-card" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(post.platform)}">
+        <article class="feed-card" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(primaryPlatform)}">
           <div class="feed-card-media">
             ${mediaHtml}
             <div class="feed-card-overlay-top">
               <span class="feed-date-pill">${escapeHtml(formatThaiShortDate(post.date))} · ${escapeHtml(post.time)}</span>
-              <span class="platform-badge platform-${escapeHtml(post.platform)}">${escapeHtml(pInfo.short || pInfo.label)}</span>
+              ${renderPlatformBadges(post, true)}
             </div>
           </div>
           <div class="feed-card-body">
@@ -603,7 +627,6 @@ function renderTableView(filtered) {
   const rowsHtml = filtered
     .map((post) => {
       const cover = getCoverMedia(post);
-      const pInfo = PLATFORMS[post.platform] || { label: post.platform };
       const thumb = cover
         ? renderMediaElement(cover, 'table-thumb', post.title)
         : `<div class="table-thumb-placeholder">${iconSvg('image', 18)}</div>`;
@@ -641,7 +664,7 @@ function renderTableView(filtered) {
             <strong>${escapeHtml(post.title)}</strong>
             ${post.caption ? `<div style="font-size:12px;color:var(--text-muted);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(post.caption)}</div>` : ''}
           </td>
-          <td><span class="platform-badge platform-${escapeHtml(post.platform)}">${escapeHtml(pInfo.label)}</span></td>
+          <td>${renderPlatformBadges(post, false)}</td>
           <td>${escapeHtml(FORMATS[post.format] || post.format)}</td>
           <td>${renderStatusBadge(post.status)}</td>
           <td>${actionCol}</td>
@@ -684,7 +707,7 @@ function renderBoardView(filtered) {
       const cardsHtml = colPosts
         .map((post) => {
           const cover = getCoverMedia(post);
-          const pInfo = PLATFORMS[post.platform] || { short: post.platform };
+          const primaryPlatform = getPostPlatforms(post)[0];
           const mediaBlock = cover
             ? `<div style="position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:7px;background:var(--surface-muted);">
                  ${renderMediaElement(cover, 'board-card-img', post.title)}
@@ -708,10 +731,10 @@ function renderBoardView(filtered) {
           `;
 
           return `
-            <article class="board-card" draggable="true" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(post.platform)}">
+            <article class="board-card" draggable="true" data-post-id="${escapeHtml(post.id)}" data-platform="${escapeHtml(primaryPlatform)}">
               ${mediaBlock}
               <div class="cal-card-meta">
-                <span class="platform-badge platform-${escapeHtml(post.platform)}">${escapeHtml(pInfo.short)}</span>
+                ${renderPlatformBadges(post, true)}
                 <span class="cal-card-time">${escapeHtml(formatThaiShortDate(post.date))}</span>
               </div>
               <div style="font-weight:700;font-size:13px;">${escapeHtml(post.title)}</div>
@@ -940,18 +963,35 @@ function bindCalendarEvents() {
 }
 
 // Modal Logic
+function renderPlatformPicker() {
+  const selected = new Set(state.draftPlatforms);
+  if (els.platformSelectedCount) {
+    els.platformSelectedCount.textContent = `${selected.size} ช่องทาง`;
+  }
+  els.postPlatformsPicker?.querySelectorAll('[data-platform-choice]').forEach((btn) => {
+    const key = btn.dataset.platformChoice;
+    const isActive = selected.has(key);
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+    const label = PLATFORMS[key]?.label || key;
+    btn.innerHTML = isActive
+      ? `${iconSvg('check', 12)}<span>${escapeHtml(label)}</span>`
+      : `<span>${escapeHtml(label)}</span>`;
+  });
+}
+
 function openCreateModal(date = todayIso(), preAttachedMedia = []) {
   state.editingId = null;
   state.draftImages = [...preAttachedMedia];
   state.draftCoverIndex = 0;
   state.draftLinks = [];
+  state.draftPlatforms = [state.filters.platform !== 'all' ? state.filters.platform : 'instagram'];
 
   const hasVideo = state.draftImages.some((m) => isVideoMedia(m));
   els.modalTitle.textContent = 'เพิ่มคอนเทนต์ใหม่';
   els.postTitle.value = '';
   els.postDate.value = date;
   els.postTime.value = '10:00';
-  els.postPlatform.value = state.filters.platform !== 'all' ? state.filters.platform : 'instagram';
   els.postFormat.value = hasVideo ? 'video' : state.draftImages.length > 1 ? 'carousel' : 'single';
   els.postStatus.value = state.filters.status !== 'all' ? state.filters.status : 'idea';
   els.postCaption.value = '';
@@ -965,6 +1005,7 @@ function openCreateModal(date = todayIso(), preAttachedMedia = []) {
   els.duplicatePostBtn.classList.add('hidden');
 
   updateCaptionCount();
+  renderPlatformPicker();
   renderModalGallery();
   renderModalLinks();
   els.modalBackdrop.classList.remove('hidden');
@@ -979,12 +1020,12 @@ function openEditModal(postId) {
   state.draftImages = post.images ? post.images.map((img) => ({ ...img })) : [];
   state.draftCoverIndex = post.coverIndex || 0;
   state.draftLinks = post.links ? post.links.map((l) => ({ ...l })) : [];
+  state.draftPlatforms = [...getPostPlatforms(post)];
 
   els.modalTitle.textContent = 'แก้ไขคอนเทนต์ & สื่อแนบ';
   els.postTitle.value = post.title || '';
   els.postDate.value = post.date || todayIso();
   els.postTime.value = post.time || '10:00';
-  els.postPlatform.value = post.platform || 'instagram';
   els.postFormat.value = post.format || 'single';
   els.postStatus.value = post.status || 'idea';
   els.postCaption.value = post.caption || '';
@@ -998,6 +1039,7 @@ function openEditModal(postId) {
   els.duplicatePostBtn.classList.remove('hidden');
 
   updateCaptionCount();
+  renderPlatformPicker();
   renderModalGallery();
   renderModalLinks();
   els.modalBackdrop.classList.remove('hidden');
@@ -1009,6 +1051,7 @@ function closeModal() {
   state.draftImages = [];
   state.draftCoverIndex = 0;
   state.draftLinks = [];
+  state.draftPlatforms = ['instagram'];
 }
 
 function renderModalLinks() {
@@ -1479,13 +1522,35 @@ function setupEventListeners() {
     }
   });
 
+  els.postPlatformsPicker?.querySelectorAll('[data-platform-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.platformChoice;
+      const idx = state.draftPlatforms.indexOf(key);
+      if (idx >= 0) {
+        if (state.draftPlatforms.length === 1) {
+          showToast('ต้องเลือกอย่างน้อย 1 แพลตฟอร์ม', true);
+          return;
+        }
+        state.draftPlatforms.splice(idx, 1);
+      } else {
+        state.draftPlatforms.push(key);
+      }
+      renderPlatformPicker();
+    });
+  });
+
   els.postForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (state.draftPlatforms.length === 0) {
+      showToast('กรุณาเลือกอย่างน้อย 1 แพลตฟอร์ม', true);
+      return;
+    }
     const payload = {
       title: els.postTitle.value.trim(),
       date: els.postDate.value,
       time: els.postTime.value || '10:00',
-      platform: els.postPlatform.value,
+      platform: state.draftPlatforms[0],
+      platforms: [...state.draftPlatforms],
       format: els.postFormat.value,
       status: els.postStatus.value,
       caption: els.postCaption.value,
@@ -1517,11 +1582,13 @@ function setupEventListeners() {
   });
 
   els.duplicatePostBtn.addEventListener('click', async () => {
+    const platforms = state.draftPlatforms.length > 0 ? [...state.draftPlatforms] : ['instagram'];
     const payload = {
       title: `${els.postTitle.value.trim() || 'คอนเทนต์'} (สำเนา)`,
       date: els.postDate.value || todayIso(),
       time: els.postTime.value || '10:00',
-      platform: els.postPlatform.value,
+      platform: platforms[0],
+      platforms,
       format: els.postFormat.value,
       status: 'idea',
       caption: els.postCaption.value,

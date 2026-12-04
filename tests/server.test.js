@@ -369,3 +369,28 @@ test('Vercel serverless handler serves /api/health and /api/posts using /tmp fal
     else process.env.MONGODB_URI = prevMongo;
   }
 });
+
+test('supports selecting multiple platforms and exporting them in CSV', async () => {
+  const app = await createTestApp();
+  try {
+    const createRes = await app.request(
+      'POST',
+      '/api/posts',
+      { 'Content-Type': 'application/json' },
+      {
+        title: 'โพสต์หลายแพลตฟอร์ม',
+        date: '2026-12-22',
+        platforms: ['instagram', 'tiktok', 'instagram', 'invalid-platform', 'facebook'],
+      }
+    );
+    assert.equal(createRes.status, 201);
+    const { post } = createRes.json();
+    assert.deepEqual(post.platforms, ['instagram', 'tiktok', 'facebook']);
+    assert.equal(post.platform, 'instagram');
+
+    const csvRes = await app.request('GET', '/api/export/csv');
+    assert.match(csvRes.text(), /instagram, tiktok, facebook/);
+  } finally {
+    await app.cleanup();
+  }
+});
