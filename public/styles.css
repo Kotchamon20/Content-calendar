@@ -1112,7 +1112,7 @@ textarea {
 
 .modal-dialog {
   width: 100%;
-  max-width: 1060px;
+  max-width: 1280px;
   max-height: 92vh;
   background: var(--surface);
   border: 3px solid #231942;
@@ -1166,12 +1166,14 @@ textarea {
 
 .modal-grid {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.42fr);
   gap: 24px;
+  align-items: start;
 }
 
 /* Media Panel inside Modal */
 .media-panel {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1539,7 +1541,7 @@ textarea {
 
 .link-attach-inputs {
   display: grid;
-  grid-template-columns: 0.85fr 1.45fr auto;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
   gap: 8px;
   align-items: start;
 }
@@ -1705,6 +1707,7 @@ textarea {
 
 /* Details Panel inside Modal */
 .details-panel {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1729,12 +1732,22 @@ textarea {
 .form-group select,
 .form-group textarea {
   width: 100%;
+  max-width: 100%;
   padding: 9px 12px;
   border: 2.5px solid #231942;
   border-radius: 10px;
   background: var(--surface);
   font-weight: 600;
   outline: none;
+}
+
+.form-group textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+#postCaption {
+  min-height: 155px;
 }
 
 .form-group select {
@@ -1767,6 +1780,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .label-actions {
